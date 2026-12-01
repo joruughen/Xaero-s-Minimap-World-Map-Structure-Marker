@@ -1,0 +1,78 @@
+plugins {
+    id 'java'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+}
+
+version = '1.0.0'
+group = 'io.github.joruughen.xaerocomplement'
+base.archivesName = 'xaerocomplement-forge-26.3'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+minecraft {
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('run')
+
+            systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
+            systemProperty 'forge.enabledGameTestNamespaces', 'xaerocomplement'
+            args '--mixin.config', 'xaerocomplement.mixins.json'
+        }
+
+        register('client')
+
+        register('server') {
+            args '--nogui'
+        }
+
+        register('gameTestServer')
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+// Xaero's jars are "All Rights Reserved": they are never committed. Drop them in libs/ to build.
+def xaeroJars = fileTree('libs') { include 'xaero*.jar' }
+
+// XaeroLib ships nested inside Xaero's Minimap and is needed on the compile classpath.
+def extractXaeroLib = tasks.register('extractXaeroLib', Sync) {
+    from { xaeroJars.matching { include 'xaerominimap-*.jar' }.files.collect { zipTree(it) } }
+    include 'META-INF/jarjar/xaerolib-*.jar'
+    eachFile { path = name }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('xaerolib')
+}
+
+dependencies {
+    implementation minecraft.dependency('net.minecraftforge:forge:26.3-66.1.9')
+    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.6'
+
+    compileOnly xaeroJars
+    compileOnly files(layout.buildDirectory.dir('xaerolib').map { it.asFileTree.matching { include '*.jar' } }) {
+        builtBy extractXaeroLib
+    }
+
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.named('jar', Jar) {
+    manifest {
+        attributes 'MixinConfigs': 'xaerocomplement.mixins.json'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

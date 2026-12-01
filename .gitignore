@@ -1,0 +1,20 @@
+# Gradle / IDE
+.gradle/
+build/
+out/
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+bin/
+
+# Game run directories
+run/
+run-data/
+logs/
+
+# Third-party jars (All Rights Reserved, do not redistribute)
+libs/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar

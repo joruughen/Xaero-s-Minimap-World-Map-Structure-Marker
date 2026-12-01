@@ -1,0 +1,39 @@
+modLoader="javafml"
+loaderVersion="[66,)"
+license="All Rights Reserved"
+issueTrackerURL="https://github.com/joruughen/xaero-complement/issues"
+
+[[mods]]
+modId="xaerocomplement"
+version="1.0.0"
+displayName="Xaero Complement: Structure Waypoints"
+authors="joruughen"
+description='''Adds a read-only Xaero waypoint at the center of every whitelisted structure you discover, optionally shared with the whole server.'''
+
+[[dependencies.xaerocomplement]]
+    modId="forge"
+    mandatory=true
+    versionRange="[66,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.xaerocomplement]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[26.3,26.4)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.xaerocomplement]]
+    modId="xaerominimap"
+    mandatory=true
+    versionRange="[26.6.2,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.xaerocomplement]]
+    modId="xaeroworldmap"
+    mandatory=false
+    versionRange="[1.47.2,)"
+    ordering="AFTER"
+    side="CLIENT"
