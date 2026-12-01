@@ -6,6 +6,8 @@ al entrar en una estructura de la lista, aparece automáticamente un waypoint en
 - Waypoint en el **centro** de la estructura, con el nombre que elijas.
 - Tipo de waypoint propio: solo una **estrella del Nether**, sin el recuadro de color, separado de tus waypoints.
 - **No se puede editar ni borrar.** Sí se puede ocultar (*Disable*).
+- Por defecto **no se ve flotando en el mundo** mientras juegas, solo en los mapas y la lista
+  (configurable con `showInWorld`).
 - **Whitelist** en el servidor, con nombres personalizados.
 - Los descubrimientos se guardan en el servidor y se **comparten** con todos (se puede desactivar).
 
@@ -50,7 +52,11 @@ showInWorld = false
 | `checkIntervalTicks` | Cada cuánto se comprueba la posición de los jugadores (20 = 1 segundo). |
 | `showInWorld` | `false` (por defecto): los waypoints de estructuras solo salen en el minimapa, el mapa y la lista. `true`: también flotando en el mundo. Vale para todos los jugadores. |
 
-Para editarla: abre el archivo en el servidor, cambia la lista y guarda.
+"En el mundo" es el marcador que flota en tu pantalla mientras juegas, **no** el World Map.
+`showInWorld` solo afecta a ese marcador: en el minimapa, el World Map y la lista de waypoints la
+estrella sale igual, y tus propios waypoints no cambian.
+
+Para editar la configuración: abre el archivo en el servidor, cambia lo que quieras y guarda.
 
 Las variantes son estructuras distintas: para todas las aldeas hay que listar `village_plains`,
 `village_desert`, `village_savanna`, `village_snowy` y `village_taiga`.
