@@ -1,0 +1,72 @@
+package io.github.joruughen.xaerocomplement.mixin;
+
+import io.github.joruughen.xaerocomplement.client.ReadOnlyWaypoints;
+import net.minecraft.client.Minecraft;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xaero.lib.client.graphics.XaeroBufferProvider;
+import xaero.map.element.MapElementGraphics;
+import xaero.map.element.render.ElementRenderInfo;
+import xaero.map.graphics.renderer.multitexture.MultiTextureRenderTypeRendererProvider;
+import xaero.map.mods.gui.Waypoint;
+
+/** World Map: draws only the nether star, centered on the structure, instead of the shield-shaped pin. */
+@Pseudo
+@Mixin(targets = "xaero.map.mods.gui.WaypointRenderer", remap = false)
+abstract class MapWaypointRendererMixin {
+    /** Draws the 16 pixel texture at twice its size. */
+    private static final float STAR_SCALE = 32F / 12F;
+
+    @Inject(method = "renderElementShadow(Lxaero/map/mods/gui/Waypoint;ZFDDLxaero/map/element/render/ElementRenderInfo;"
+            + "Lxaero/map/element/MapElementGraphics;Lxaero/lib/client/graphics/XaeroBufferProvider;"
+            + "Lxaero/map/graphics/renderer/multitexture/MultiTextureRenderTypeRendererProvider;)V",
+            at = @At("HEAD"), cancellable = true)
+    private void xaerocomplement$noShadow(Waypoint waypoint, boolean hovered, float scale, double partialX,
+                                          double partialY, ElementRenderInfo info, MapElementGraphics graphics,
+                                          XaeroBufferProvider buffers,
+                                          MultiTextureRenderTypeRendererProvider renderers, CallbackInfo ci) {
+        if (ReadOnlyWaypoints.isStructure(waypoint.getThirdPartyOrigin())) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "renderElement(Lxaero/map/mods/gui/Waypoint;ZDFDDLxaero/map/element/render/ElementRenderInfo;"
+            + "Lxaero/map/element/MapElementGraphics;Lxaero/lib/client/graphics/XaeroBufferProvider;"
+            + "Lxaero/map/graphics/renderer/multitexture/MultiTextureRenderTypeRendererProvider;)Z",
+            at = @At("HEAD"), cancellable = true)
+    private void xaerocomplement$starOnly(Waypoint waypoint, boolean hovered, double depth, float scale,
+                                          double partialX, double partialY, ElementRenderInfo info,
+                                          MapElementGraphics graphics, XaeroBufferProvider buffers,
+                                          MultiTextureRenderTypeRendererProvider renderers,
+                                          CallbackInfoReturnable<Boolean> cir) {
+        if (ReadOnlyWaypoints.isStructure(waypoint.getThirdPartyOrigin())) {
+            // The element's origin is the waypoint itself. Its units are small, hence the scaling.
+            var pose = graphics.pose();
+            pose.pushPose();
+            pose.scale(STAR_SCALE, STAR_SCALE, 1);
+            // The 12 pixel glyph drawn at (-6, -4) spans -6..6 on both axes.
+            graphics.drawString(Minecraft.getInstance().font, waypoint.getSymbol(), -6, -4, -1, false);
+            pose.popPose();
+            if (hovered) {
+                xaerocomplement$drawName(graphics, waypoint.getName());
+            }
+            cir.setReturnValue(true);
+        }
+    }
+
+    /** The label that the replaced pin showed under the cursor, drawn just above the star. */
+    private static void xaerocomplement$drawName(MapElementGraphics graphics, String name) {
+        var font = Minecraft.getInstance().font;
+        int half = font.width(name) / 2 + 2;
+        var pose = graphics.pose();
+        pose.pushPose();
+        pose.scale(2, 2, 1);
+        graphics.fill(-half, -21, half, -9, 0xC0000000);
+        graphics.drawCenteredString(font, name, 0, -19, -1);
+        pose.popPose();
+    }
+}

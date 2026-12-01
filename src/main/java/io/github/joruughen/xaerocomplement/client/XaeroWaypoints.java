@@ -34,6 +34,7 @@ final class XaeroWaypoints {
     private static final Identifier ORIGIN = ReadOnlyWaypoints.ORIGIN;
     /** Private-use codepoint drawn as a nether star, see assets/minecraft/font/default.json. */
     private static final String SYMBOL = "\uE9A0";
+    /** Xaero requires one. Its box is not drawn (see IconBackground), so it only shows up in copies shared in chat. */
     private static final WaypointColor COLOR = WaypointColor.DARK_PURPLE;
 
     private final boolean worldMap = ModList.isLoaded("xaeroworldmap");

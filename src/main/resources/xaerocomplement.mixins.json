@@ -4,9 +4,14 @@
   "package": "io.github.joruughen.xaerocomplement.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "GuiGraphicsExtractorMixin",
     "GuiWaypointsMixin",
+    "MapWaypointMenuMixin",
+    "MapWaypointRendererMixin",
     "SupportXaeroMinimapMixin",
-    "WaypointReaderMixin"
+    "WaypointMapRendererMixin",
+    "WaypointReaderMixin",
+    "WaypointWorldRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 0

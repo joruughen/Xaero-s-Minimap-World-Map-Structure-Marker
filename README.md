@@ -4,7 +4,7 @@ Addon no oficial para **Minecraft 26.3 (Forge 66)**. Requiere Xaero's Minimap y 
 al entrar en una estructura de la lista, aparece automáticamente un waypoint en su centro.
 
 - Waypoint en el **centro** de la estructura, con el nombre que elijas.
-- Tipo de waypoint propio: **estrella del Nether sobre fondo morado**, separado de tus waypoints.
+- Tipo de waypoint propio: solo una **estrella del Nether**, sin el recuadro de color, separado de tus waypoints.
 - **No se puede editar ni borrar.** Sí se puede ocultar (*Disable*).
 - **Whitelist** en el servidor, con nombres personalizados.
 - Los descubrimientos se guardan en el servidor y se **comparten** con todos (se puede desactivar).
@@ -91,6 +91,7 @@ structures = [
 - En la lista de waypoints de Xaero, el grupo aparece con el nombre técnico `xaerocomplement:structures`.
 - Mientras un waypoint de estructura está seleccionado en esa lista, *Add/Edit* queda desactivado
   (deselecciónalo para añadir uno nuevo).
+- Si compartes en el chat un waypoint de estructura, quien lo añada recibe un waypoint normal, con recuadro.
 - El icono usa el carácter privado `U+E9A0` de la fuente por defecto; un paquete de recursos u otro mod
   que use ese mismo código lo sustituiría.
 - La integración depende de clases internas de Xaero. Si una actualización las cambia, el mod registra
@@ -119,4 +120,4 @@ El resultado queda en `build/libs/`.
 | `server` | Config, detección de estructuras, persistencia y visibilidad |
 | `network` | El único paquete de red, servidor → cliente |
 | `client` | Espejo de los marcadores en los waypoints de terceros de Xaero |
-| `mixin` | Desactiva "editar" y "borrar" en las pantallas de Xaero |
+| `mixin` | Desactiva "editar" y "borrar" y quita el recuadro de color de nuestros waypoints |
