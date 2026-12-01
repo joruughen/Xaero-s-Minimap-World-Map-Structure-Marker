@@ -1,6 +1,6 @@
-# Xaero Complement: waypoints de estructuras
+# Xaero's Minimap & World Map Structure Marker
 
-Mod para **Minecraft 26.3 (Forge 66)** que complementa a Xaero's Minimap y Xaero's World Map:
+Addon no oficial para **Minecraft 26.3 (Forge 66)**. Requiere Xaero's Minimap y es compatible con Xaero's World Map:
 al entrar en una estructura de la lista, aparece automáticamente un waypoint en su centro.
 
 - Waypoint en el **centro** de la estructura, con el nombre que elijas.
@@ -22,7 +22,7 @@ Un jugador sin el mod puede entrar al servidor, pero no verá los waypoints de e
 
 ## Instalación
 
-Copia `xaerocomplement-forge-26.3-1.0.0.jar` en la carpeta `mods/` del servidor y de cada cliente.
+Copia `xaeros-minimap-worldmap-structure-marker-forge-26.3-1.0.0.jar` en la carpeta `mods/` del servidor y de cada cliente.
 
 En un mundo de un jugador o en LAN funciona igual: la configuración es la del equipo que aloja la partida.
 

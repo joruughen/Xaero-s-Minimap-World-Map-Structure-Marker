@@ -6,7 +6,7 @@ plugins {
 
 version = '1.0.0'
 group = 'io.github.joruughen.xaerocomplement'
-base.archivesName = 'xaerocomplement-forge-26.3'
+base.archivesName = 'xaeros-minimap-worldmap-structure-marker-forge-26.3'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
