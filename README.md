@@ -48,11 +48,30 @@ checkIntervalTicks = 20
 | `shareDiscoveries` | `true`: todos ven todo lo descubierto, estuvieran conectados o no. `false`: cada jugador ve solo lo suyo. |
 | `checkIntervalTicks` | Cada cuánto se comprueba la posición de los jugadores (20 = 1 segundo). |
 
-Para conocer las IDs, incluidas las de otros mods, escribe `/locate structure ` y usa el autocompletado.
-Las IDs que no existan se avisan en el log del servidor.
+Para editarla: abre el archivo en el servidor, cambia la lista y guarda.
 
 Las variantes son estructuras distintas: para todas las aldeas hay que listar `village_plains`,
 `village_desert`, `village_savanna`, `village_snowy` y `village_taiga`.
+
+### Estructuras de otros mods y datapacks
+
+Funcionan igual que las de Minecraft; solo cambia el namespace:
+
+```toml
+structures = [
+    "otromod:ruinas/piramide_rara=Pirámide perdida",
+    "otromod:torre",
+]
+```
+
+(Son IDs de ejemplo: usa las de tus mods.)
+
+- Para conocer las IDs, escribe `/locate structure ` y usa el autocompletado.
+- Las IDs que no existan se avisan en el log del servidor.
+- Sin nombre personalizado, se deduce de toda la ruta: `ruinas/piramide_rara` → *Ruinas Piramide Rara*.
+- No hay comodines (`otromod:*`) ni etiquetas (`#...`): cada estructura se lista por separado.
+- Solo cuenta lo que el mod registra como estructura, es decir, lo que aparece en `/locate structure`.
+  Las construcciones generadas de otra forma no se detectan.
 
 ## Comportamiento
 
