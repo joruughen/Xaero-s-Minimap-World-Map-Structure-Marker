@@ -32,6 +32,7 @@ class ServerConfigTest {
         ServerConfig.Settings settings = ServerConfig.settings();
         assertTrue(settings.shareDiscoveries());
         assertEquals(20, settings.checkIntervalTicks());
+        assertEquals(false, settings.showInWorld());
         assertEquals("Nether Fortress", settings.whitelist().name(Identifier.parse("minecraft:fortress")));
         for (Identifier id : settings.whitelist().ids()) {
             assertNotNull(ServerConfigTest.class.getResource(
@@ -58,11 +59,13 @@ class ServerConfigTest {
 
     @Test
     void emptyListIsKept() {
-        CommentedConfig config = load("structures = []\nshareDiscoveries = false\ncheckIntervalTicks = 40");
+        CommentedConfig config = load(
+                "structures = []\nshareDiscoveries = false\ncheckIntervalTicks = 40\nshowInWorld = true");
 
         assertEquals(List.of(), config.get("structures"));
         assertTrue(ServerConfig.settings().whitelist().isEmpty());
         assertEquals(false, ServerConfig.settings().shareDiscoveries());
         assertEquals(40, ServerConfig.settings().checkIntervalTicks());
+        assertEquals(true, ServerConfig.settings().showInWorld());
     }
 }

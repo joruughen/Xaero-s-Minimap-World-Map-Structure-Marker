@@ -71,7 +71,7 @@ public final class ServerModule {
     private static void sendAll(ServerPlayer player) {
         ServerConfig.Settings settings = ServerConfig.settings();
         DiscoveryData data = data(player.level().getServer());
-        ModNetwork.send(player, true, Visibility.visibleMarkers(
+        ModNetwork.send(player, true, settings.showInWorld(), Visibility.visibleMarkers(
                 data.all(), player.getUUID(), settings.whitelist(), settings.shareDiscoveries()));
     }
 
@@ -103,7 +103,7 @@ public final class ServerModule {
                 : List.of(player);
         var markers = List.of(Visibility.marker(data.get(key), settings.whitelist()));
         for (ServerPlayer recipient : recipients) {
-            ModNetwork.send(recipient, false, markers);
+            ModNetwork.send(recipient, false, settings.showInWorld(), markers);
         }
     }
 

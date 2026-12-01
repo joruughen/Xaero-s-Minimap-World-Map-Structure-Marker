@@ -25,6 +25,7 @@ final class ServerConfig {
     private static final ForgeConfigSpec.ConfigValue<List<?>> STRUCTURES;
     private static final ForgeConfigSpec.BooleanValue SHARE_DISCOVERIES;
     private static final ForgeConfigSpec.IntValue CHECK_INTERVAL_TICKS;
+    private static final ForgeConfigSpec.BooleanValue SHOW_IN_WORLD;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -47,14 +48,20 @@ final class ServerConfig {
                         "ES: Cada cuantos ticks se comprueba en que estructuras estan los jugadores (20 ticks = 1 segundo).",
                         "EN: How often, in ticks, to check which structures players are in (20 ticks = 1 second).")
                 .defineInRange("checkIntervalTicks", 20, 1, 1200);
+        SHOW_IN_WORLD = builder.comment(
+                        "ES: true: los waypoints de estructuras tambien se ven flotando en el mundo.",
+                        "    false: solo aparecen en el minimapa, el mapa y la lista de waypoints.",
+                        "EN: true: structure waypoints are also drawn floating in the world.",
+                        "    false: they only appear on the minimap, the world map and the waypoint list.")
+                .define("showInWorld", false);
         SPEC = builder.build();
     }
 
-    record Settings(Whitelist whitelist, boolean shareDiscoveries, int checkIntervalTicks) {
+    record Settings(Whitelist whitelist, boolean shareDiscoveries, int checkIntervalTicks, boolean showInWorld) {
     }
 
     // Replaced as a whole, because Forge reloads configs on its file watcher thread.
-    private static volatile Settings settings = new Settings(Whitelist.EMPTY, true, 20);
+    private static volatile Settings settings = new Settings(Whitelist.EMPTY, true, 20, false);
 
     static Settings settings() {
         return settings;
@@ -65,7 +72,7 @@ final class ServerConfig {
         Whitelist whitelist = Whitelist.parse(STRUCTURES.get(), entry -> LOGGER.warn(
                 "Ignoring malformed entry in {} 'structures': '{}' (expected \"namespace:path\" or \"namespace:path=Name\")",
                 FILE_NAME, entry));
-        settings = new Settings(whitelist, SHARE_DISCOVERIES.get(), CHECK_INTERVAL_TICKS.get());
+        settings = new Settings(whitelist, SHARE_DISCOVERIES.get(), CHECK_INTERVAL_TICKS.get(), SHOW_IN_WORLD.get());
     }
 
     private ServerConfig() {

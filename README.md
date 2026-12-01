@@ -22,7 +22,7 @@ Un jugador sin el mod puede entrar al servidor, pero no verá los waypoints de e
 
 ## Instalación
 
-Copia `xaeros-minimap-worldmap-structure-marker-forge-26.3-1.0.0.jar` en la carpeta `mods/` del servidor y de cada cliente.
+Copia `xaeros-minimap-worldmap-structure-marker-forge-26.3-1.1.0.jar` en la carpeta `mods/` del servidor y de cada cliente.
 
 En un mundo de un jugador o en LAN funciona igual: la configuración es la del equipo que aloja la partida.
 
@@ -40,6 +40,7 @@ structures = [
 ]
 shareDiscoveries = true
 checkIntervalTicks = 20
+showInWorld = false
 ```
 
 | Clave | Qué hace |
@@ -47,6 +48,7 @@ checkIntervalTicks = 20
 | `structures` | `"namespace:ruta"` o `"namespace:ruta=Nombre"`. Sin nombre, se deduce de la ID (`minecraft:ancient_city` → *Ancient City*). |
 | `shareDiscoveries` | `true`: todos ven todo lo descubierto, estuvieran conectados o no. `false`: cada jugador ve solo lo suyo. |
 | `checkIntervalTicks` | Cada cuánto se comprueba la posición de los jugadores (20 = 1 segundo). |
+| `showInWorld` | `false` (por defecto): los waypoints de estructuras solo salen en el minimapa, el mapa y la lista. `true`: también flotando en el mundo. Vale para todos los jugadores. |
 
 Para editarla: abre el archivo en el servidor, cambia la lista y guarda.
 

@@ -15,8 +15,10 @@ import java.util.Map;
 public final class ClientMarkerStore {
     private static final Map<String, StructureMarker> MARKERS = new LinkedHashMap<>();
     private static int revision;
+    private static boolean showInWorld;
 
-    public static void accept(boolean replace, List<StructureMarker> markers) {
+    public static void accept(boolean replace, boolean inWorld, List<StructureMarker> markers) {
+        showInWorld = inWorld;
         if (replace) {
             MARKERS.clear();
         }
@@ -32,7 +34,13 @@ public final class ClientMarkerStore {
 
     public static void clear() {
         MARKERS.clear();
+        showInWorld = false;
         revision++;
+    }
+
+    /** The server's choice of drawing structure waypoints in the world too. */
+    public static boolean showInWorld() {
+        return showInWorld;
     }
 
     /** Changes whenever the markers may have changed. */

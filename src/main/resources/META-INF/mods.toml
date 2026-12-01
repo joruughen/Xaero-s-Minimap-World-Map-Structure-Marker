@@ -5,7 +5,7 @@ issueTrackerURL="https://github.com/joruughen/Xaero-s-Minimap-World-Map-Structur
 
 [[mods]]
 modId="xaerocomplement"
-version="1.0.0"
+version="1.1.0"
 displayName="Xaero's Minimap & World Map Structure Marker"
 authors="joruughen"
 description='''Adds a read-only Xaero waypoint at the center of every whitelisted structure you discover, optionally shared with the whole server.'''
