@@ -2,7 +2,7 @@ package io.github.joruughen.xaerocomplement.server;
 
 import io.github.joruughen.xaerocomplement.common.StructureMarker;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ChunkPos;
 import org.junit.jupiter.api.Test;
 
@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VisibilityTest {
-    private static final Identifier CITY = Identifier.parse("minecraft:ancient_city");
-    private static final Identifier OVERWORLD = Identifier.parse("minecraft:overworld");
+    private static final ResourceLocation CITY = new ResourceLocation("minecraft:ancient_city");
+    private static final ResourceLocation OVERWORLD = new ResourceLocation("minecraft:overworld");
     private static final UUID ALICE = new UUID(0, 1);
     private static final UUID BOB = new UUID(0, 2);
     private static final Discovery ALICES = new Discovery(CITY, OVERWORLD, new ChunkPos(3, -4),
@@ -52,7 +52,7 @@ class VisibilityTest {
                         "Ciudad Antigua", new BlockPos(50, -40, -60))),
                 Visibility.visibleMarkers(List.of(ALICES), BOB, LISTED, true));
         assertEquals("Renamed", Visibility.visibleMarkers(List.of(ALICES), ALICE,
-                whitelist("minecraft:ancient_city=Renamed"), false).getFirst().name());
+                whitelist("minecraft:ancient_city=Renamed"), false).get(0).name());
         assertEquals(List.of(), Visibility.visibleMarkers(List.of(ALICES), BOB, LISTED, false));
     }
 

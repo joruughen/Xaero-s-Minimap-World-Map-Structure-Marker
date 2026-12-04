@@ -2,7 +2,7 @@ package io.github.joruughen.xaerocomplement.server;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.toml.TomlFormat;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -33,8 +33,8 @@ class ServerConfigTest {
         assertTrue(settings.shareDiscoveries());
         assertEquals(20, settings.checkIntervalTicks());
         assertEquals(false, settings.showInWorld());
-        assertEquals("Nether Fortress", settings.whitelist().name(Identifier.parse("minecraft:fortress")));
-        for (Identifier id : settings.whitelist().ids()) {
+        assertEquals("Nether Fortress", settings.whitelist().name(new ResourceLocation("minecraft:fortress")));
+        for (ResourceLocation id : settings.whitelist().ids()) {
             assertNotNull(ServerConfigTest.class.getResource(
                     "/data/" + id.getNamespace() + "/worldgen/structure/" + id.getPath() + ".json"), id.toString());
         }
@@ -45,7 +45,7 @@ class ServerConfigTest {
         CommentedConfig config = load("structures = [\"Not An Id\", 5, \"minecraft:igloo\"]");
 
         assertEquals(List.of("Not An Id", 5, "minecraft:igloo"), config.get("structures"));
-        assertEquals(List.of(Identifier.parse("minecraft:igloo")),
+        assertEquals(List.of(new ResourceLocation("minecraft:igloo")),
                 List.copyOf(ServerConfig.settings().whitelist().ids()));
     }
 

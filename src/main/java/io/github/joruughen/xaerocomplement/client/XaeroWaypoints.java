@@ -3,17 +3,17 @@ package io.github.joruughen.xaerocomplement.client;
 import io.github.joruughen.xaerocomplement.common.StructureMarker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.fml.ModList;
 import xaero.common.minimap.waypoints.Waypoint;
+import xaero.common.minimap.waypoints.WaypointVisibilityType;
 import xaero.hud.minimap.BuiltInHudModules;
 import xaero.hud.minimap.module.MinimapSession;
 import xaero.hud.minimap.waypoint.WaypointColor;
 import xaero.hud.minimap.waypoint.WaypointPurpose;
 import xaero.hud.minimap.waypoint.WaypointRenderInfo;
-import xaero.hud.minimap.waypoint.WaypointVisibilityType;
 import xaero.hud.minimap.waypoint.thirdparty.ThirdPartyWaypoints;
 import xaero.hud.minimap.world.MinimapWorld;
 
@@ -31,13 +31,13 @@ import java.util.Set;
  * Every tick it also reverts whatever the player changed on them, except disabling (hiding) a waypoint.
  */
 final class XaeroWaypoints {
-    private static final Identifier ORIGIN = ReadOnlyWaypoints.ORIGIN;
+    private static final ResourceLocation ORIGIN = ReadOnlyWaypoints.ORIGIN;
     /** Private-use codepoint drawn as a nether star, see assets/minecraft/font/default.json. */
     private static final String SYMBOL = "\uE9A0";
     /** Xaero requires one. Its box is not drawn (see IconBackground), so it only shows up in copies shared in chat. */
     private static final WaypointColor COLOR = WaypointColor.DARK_PURPLE;
 
-    private final boolean worldMap = ModList.isLoaded("xaeroworldmap");
+    private final boolean worldMap = ModList.get().isLoaded("xaeroworldmap");
     /** Waypoints currently in {@link #target}, by marker key. */
     private final Map<String, Shown> shown = new HashMap<>();
     /** Keys the player disabled, so that they stay hidden when their waypoint is created again. */
@@ -98,7 +98,7 @@ final class XaeroWaypoints {
 
     /** Reloads the wanted markers and drops the waypoints that are no longer among them. */
     private void collectMarkers() {
-        Identifier dim = dimension.identifier();
+        ResourceLocation dim = dimension.location();
         Map<String, StructureMarker> wanted = new LinkedHashMap<>();
         for (StructureMarker marker : ClientMarkerStore.all()) {
             if (marker.dimension().equals(dim)) {

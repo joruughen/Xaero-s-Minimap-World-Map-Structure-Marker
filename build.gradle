@@ -2,32 +2,18 @@ plugins {
     id 'java'
     id 'idea'
     id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+    // Minecraft 1.20.1 runs on SRG names, so the finished jar has to be renamed to them.
+    id 'net.minecraftforge.renamer' version '1.1.8+'
 }
 
 version = '1.1.0'
 group = 'io.github.joruughen.xaerocomplement'
-base.archivesName = 'xaeros-minimap-worldmap-structure-marker-forge-26.3'
+base.archivesName = 'xaeros-minimap-worldmap-structure-marker-forge-1.20.1'
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 minecraft {
-    runs {
-        configureEach {
-            workingDir = layout.projectDirectory.dir('run')
-
-            systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
-            systemProperty 'forge.enabledGameTestNamespaces', 'xaerocomplement'
-            args '--mixin.config', 'xaerocomplement.mixins.json'
-        }
-
-        register('client')
-
-        register('server') {
-            args '--nogui'
-        }
-
-        register('gameTestServer')
-    }
+    mappings channel: 'official', version: '1.20.1'
 }
 
 repositories {
@@ -50,8 +36,7 @@ def extractXaeroLib = tasks.register('extractXaeroLib', Sync) {
 }
 
 dependencies {
-    implementation minecraft.dependency('net.minecraftforge:forge:26.3-66.1.9')
-    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.6'
+    implementation minecraft.dependency('net.minecraftforge:forge:1.20.1-47.4.29')
 
     compileOnly xaeroJars
     compileOnly files(layout.buildDirectory.dir('xaerolib').map { it.asFileTree.matching { include '*.jar' } }) {
@@ -67,10 +52,24 @@ tasks.named('test') {
     useJUnitPlatform()
 }
 
+// This jar keeps readable names and does not work in the game, so it stays out of build/libs.
 tasks.named('jar', Jar) {
+    archiveClassifier = 'dev'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
     manifest {
         attributes 'MixinConfigs': 'xaerocomplement.mixins.json'
     }
+}
+
+renamer.mappings.from minecraft.dependency.toSrgFile
+
+// The jar to distribute.
+def renamed = renamer.classes(tasks.named('jar', Jar)) {
+    archiveClassifier = ''
+}
+
+tasks.named('assemble') {
+    dependsOn renamed
 }
 
 tasks.withType(JavaCompile).configureEach {

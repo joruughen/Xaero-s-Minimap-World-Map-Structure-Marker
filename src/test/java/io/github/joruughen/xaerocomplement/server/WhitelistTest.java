@@ -1,7 +1,7 @@
 package io.github.joruughen.xaerocomplement.server;
 
 import io.github.joruughen.xaerocomplement.common.StructureMarker;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WhitelistTest {
-    private static final Identifier CITY = Identifier.parse("minecraft:ancient_city");
+    private static final ResourceLocation CITY = new ResourceLocation("minecraft:ancient_city");
 
     private static Whitelist parse(Object... entries) {
         return Whitelist.parse(List.of(entries), entry -> {
@@ -24,7 +24,7 @@ class WhitelistTest {
     void derivesReadableNames() {
         Whitelist whitelist = parse("minecraft:ancient_city", "somemod:dungeons/big_tower");
         assertEquals("Ancient City", whitelist.name(CITY));
-        assertEquals("Dungeons Big Tower", whitelist.name(Identifier.parse("somemod:dungeons/big_tower")));
+        assertEquals("Dungeons Big Tower", whitelist.name(new ResourceLocation("somemod:dungeons/big_tower")));
     }
 
     @Test

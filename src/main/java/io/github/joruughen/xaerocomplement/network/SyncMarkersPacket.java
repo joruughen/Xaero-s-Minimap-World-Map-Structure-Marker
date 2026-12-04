@@ -2,8 +2,6 @@ package io.github.joruughen.xaerocomplement.network;
 
 import io.github.joruughen.xaerocomplement.common.StructureMarker;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,11 +16,16 @@ public record SyncMarkersPacket(boolean replace, boolean showInWorld, List<Struc
     /** Larger syncs are split into several packets to stay under the payload size limit. */
     public static final int MAX_MARKERS = 256;
 
-    public static final StreamCodec<FriendlyByteBuf, SyncMarkersPacket> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.BOOL, SyncMarkersPacket::replace,
-            ByteBufCodecs.BOOL, SyncMarkersPacket::showInWorld,
-            StructureMarker.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_MARKERS)), SyncMarkersPacket::markers,
-            SyncMarkersPacket::new);
+    void encode(FriendlyByteBuf buffer) {
+        buffer.writeBoolean(replace);
+        buffer.writeBoolean(showInWorld);
+        buffer.writeCollection(markers, (out, marker) -> marker.write(out));
+    }
+
+    static SyncMarkersPacket decode(FriendlyByteBuf buffer) {
+        return new SyncMarkersPacket(buffer.readBoolean(), buffer.readBoolean(),
+                buffer.readCollection(FriendlyByteBuf.limitValue(ArrayList::new, MAX_MARKERS), StructureMarker::read));
+    }
 
     /** Splits a marker list into packets; only the first one keeps {@code replace}. */
     public static List<SyncMarkersPacket> split(boolean replace, boolean showInWorld, List<StructureMarker> markers) {

@@ -19,7 +19,7 @@ final class ServerConfig {
             "minecraft:mansion=Woodland Mansion",
             "minecraft:monument=Ocean Monument",
             "minecraft:stronghold",
-            "minecraft:trial_chambers");
+            "minecraft:trail_ruins");
 
     static final ForgeConfigSpec SPEC;
     private static final ForgeConfigSpec.ConfigValue<List<?>> STRUCTURES;

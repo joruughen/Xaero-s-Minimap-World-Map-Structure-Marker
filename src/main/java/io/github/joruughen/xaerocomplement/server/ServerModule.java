@@ -4,14 +4,17 @@ import com.mojang.logging.LogUtils;
 import io.github.joruughen.xaerocomplement.network.ModNetwork;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -24,26 +27,32 @@ import java.util.List;
 public final class ServerModule {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static void init(FMLJavaModLoadingContext context) {
-        context.registerConfig(ModConfig.Type.COMMON, ServerConfig.SPEC, ServerConfig.FILE_NAME);
-        ModConfigEvent.Loading.getBus(context.getModBusGroup()).addListener(event -> {
+    @SuppressWarnings("removal") // the replacements are missing from older 47.x releases
+    public static void init() {
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, ServerConfig.SPEC, ServerConfig.FILE_NAME);
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        modBus.addListener((ModConfigEvent.Loading event) -> {
             if (event.getConfig().getFileName().equals(ServerConfig.FILE_NAME)) {
                 ServerConfig.refresh();
             }
         });
-        ModConfigEvent.Reloading.getBus(context.getModBusGroup()).addListener(event -> {
+        modBus.addListener((ModConfigEvent.Reloading event) -> {
             if (event.getConfig().getFileName().equals(ServerConfig.FILE_NAME)) {
                 onConfigReloaded();
             }
         });
 
-        ServerStartedEvent.BUS.addListener(event -> warnUnknownStructures(event.getServer()));
-        PlayerEvent.PlayerLoggedInEvent.BUS.addListener(event -> {
+        MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent event) -> warnUnknownStructures(event.getServer()));
+        MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player) {
                 sendAll(player);
             }
         });
-        TickEvent.ServerTickEvent.Post.BUS.addListener(event -> tick(event.server()));
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent event) -> {
+            if (event.phase == TickEvent.Phase.END) {
+                tick(event.getServer());
+            }
+        });
     }
 
     /** Runs on whatever thread noticed the file change. */
@@ -59,8 +68,8 @@ public final class ServerModule {
     }
 
     private static void warnUnknownStructures(MinecraftServer server) {
-        Registry<Structure> registry = server.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-        for (Identifier id : ServerConfig.settings().whitelist().ids()) {
+        Registry<Structure> registry = server.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        for (ResourceLocation id : ServerConfig.settings().whitelist().ids()) {
             if (!registry.containsKey(id)) {
                 LOGGER.warn("Unknown structure '{}' in {}: check for typos or missing mods", id, ServerConfig.FILE_NAME);
             }
@@ -70,7 +79,7 @@ public final class ServerModule {
     /** Replaces everything the player's client holds with what they may currently see. */
     private static void sendAll(ServerPlayer player) {
         ServerConfig.Settings settings = ServerConfig.settings();
-        DiscoveryData data = data(player.level().getServer());
+        DiscoveryData data = data(player.getServer());
         ModNetwork.send(player, true, settings.showInWorld(), Visibility.visibleMarkers(
                 data.all(), player.getUUID(), settings.whitelist(), settings.shareDiscoveries()));
     }
@@ -82,17 +91,17 @@ public final class ServerModule {
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (!player.isSpectator()) {
-                StructureDetector.forEachAt(player.level(), player.blockPosition(), settings.whitelist(),
+                StructureDetector.forEachAt(player.serverLevel(), player.blockPosition(), settings.whitelist(),
                         (structure, start) -> discover(player, structure, start, settings));
             }
         }
     }
 
-    private static void discover(ServerPlayer player, Identifier structure, StructureStart start,
+    private static void discover(ServerPlayer player, ResourceLocation structure, StructureStart start,
                                  ServerConfig.Settings settings) {
-        MinecraftServer server = player.level().getServer();
+        MinecraftServer server = player.getServer();
         DiscoveryData data = data(server);
-        Discovery.Key key = new Discovery.Key(player.level().dimension().identifier(), structure, start.getChunkPos());
+        Discovery.Key key = new Discovery.Key(player.level().dimension().location(), structure, start.getChunkPos());
         DiscoveryData.Result result = data.record(key, start.getBoundingBox().getCenter(), player.getUUID());
         Visibility.Audience audience = Visibility.audience(result, settings.shareDiscoveries());
         if (audience == Visibility.Audience.NOBODY) {
@@ -108,7 +117,8 @@ public final class ServerModule {
     }
 
     private static DiscoveryData data(MinecraftServer server) {
-        return server.getDataStorage().computeIfAbsent(DiscoveryData.TYPE);
+        return server.overworld().getDataStorage()
+                .computeIfAbsent(DiscoveryData::load, DiscoveryData::new, DiscoveryData.NAME);
     }
 
     private ServerModule() {

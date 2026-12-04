@@ -2,9 +2,7 @@ package io.github.joruughen.xaerocomplement.common;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * A discovered structure as the client sees it.
@@ -14,15 +12,20 @@ import net.minecraft.resources.Identifier;
  * @param name      display name, already resolved by the server from its whitelist
  * @param pos       center of the structure
  */
-public record StructureMarker(String key, Identifier dimension, String name, BlockPos pos) {
+public record StructureMarker(String key, ResourceLocation dimension, String name, BlockPos pos) {
     /** Keys contain two unbounded identifiers; going over the limit would disconnect the receiving player. */
     public static final int MAX_KEY_LENGTH = 32767;
     public static final int MAX_NAME_LENGTH = 128;
 
-    public static final StreamCodec<FriendlyByteBuf, StructureMarker> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.stringUtf8(MAX_KEY_LENGTH), StructureMarker::key,
-            Identifier.STREAM_CODEC, StructureMarker::dimension,
-            ByteBufCodecs.stringUtf8(MAX_NAME_LENGTH), StructureMarker::name,
-            BlockPos.STREAM_CODEC, StructureMarker::pos,
-            StructureMarker::new);
+    public void write(FriendlyByteBuf buffer) {
+        buffer.writeUtf(key, MAX_KEY_LENGTH);
+        buffer.writeResourceLocation(dimension);
+        buffer.writeUtf(name, MAX_NAME_LENGTH);
+        buffer.writeBlockPos(pos);
+    }
+
+    public static StructureMarker read(FriendlyByteBuf buffer) {
+        return new StructureMarker(buffer.readUtf(MAX_KEY_LENGTH), buffer.readResourceLocation(),
+                buffer.readUtf(MAX_NAME_LENGTH), buffer.readBlockPos());
+    }
 }

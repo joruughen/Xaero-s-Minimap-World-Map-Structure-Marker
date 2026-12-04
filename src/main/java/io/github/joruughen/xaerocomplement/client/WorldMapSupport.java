@@ -9,7 +9,7 @@ import xaero.map.mods.SupportMods;
 final class WorldMapSupport {
     /** The waypoint world shown by the open world map screen, which may be of another dimension; null otherwise. */
     static MinimapWorld viewedWorld() {
-        if (!(Minecraft.getInstance().gui.screen() instanceof GuiMap) || !SupportMods.minimap()) {
+        if (!(Minecraft.getInstance().screen instanceof GuiMap) || !SupportMods.minimap()) {
             return null;
         }
         return SupportMods.xaeroMinimap.getMapWaypointWorld();

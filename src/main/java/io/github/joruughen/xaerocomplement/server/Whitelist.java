@@ -1,7 +1,7 @@
 package io.github.joruughen.xaerocomplement.server;
 
 import io.github.joruughen.xaerocomplement.common.StructureMarker;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -15,9 +15,9 @@ import java.util.function.Consumer;
 final class Whitelist {
     static final Whitelist EMPTY = new Whitelist(Map.of());
 
-    private final Map<Identifier, String> names;
+    private final Map<ResourceLocation, String> names;
 
-    private Whitelist(Map<Identifier, String> names) {
+    private Whitelist(Map<ResourceLocation, String> names) {
         this.names = names;
     }
 
@@ -27,14 +27,14 @@ final class Whitelist {
      * @param onInvalid receives every entry that was ignored because it is malformed
      */
     static Whitelist parse(List<?> entries, Consumer<Object> onInvalid) {
-        Map<Identifier, String> names = new LinkedHashMap<>();
+        Map<ResourceLocation, String> names = new LinkedHashMap<>();
         for (Object entry : entries) {
             if (!(entry instanceof String text)) {
                 onInvalid.accept(entry);
                 continue;
             }
             int separator = text.indexOf('=');
-            Identifier id = Identifier.tryParse((separator < 0 ? text : text.substring(0, separator)).strip());
+            ResourceLocation id = ResourceLocation.tryParse((separator < 0 ? text : text.substring(0, separator)).strip());
             if (id == null || id.getPath().isEmpty()) {
                 onInvalid.accept(entry);
                 continue;
@@ -46,7 +46,7 @@ final class Whitelist {
     }
 
     /** {@code minecraft:ancient_city} becomes {@code Ancient City}. */
-    private static String deriveName(Identifier id) {
+    private static String deriveName(ResourceLocation id) {
         StringBuilder name = new StringBuilder();
         for (String word : id.getPath().split("[_/.\\-]+")) {
             if (!word.isEmpty()) {
@@ -74,16 +74,16 @@ final class Whitelist {
         return names.isEmpty();
     }
 
-    boolean contains(Identifier structure) {
+    boolean contains(ResourceLocation structure) {
         return names.containsKey(structure);
     }
 
     /** The display name of a whitelisted structure, or null if it is not whitelisted. */
-    String name(Identifier structure) {
+    String name(ResourceLocation structure) {
         return names.get(structure);
     }
 
-    Set<Identifier> ids() {
+    Set<ResourceLocation> ids() {
         return Collections.unmodifiableSet(names.keySet());
     }
 }

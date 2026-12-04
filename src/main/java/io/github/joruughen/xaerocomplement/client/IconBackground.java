@@ -1,7 +1,7 @@
 package io.github.joruughen.xaerocomplement.client;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * State shared by the mixins that remove the coloured box Xaero draws behind a waypoint's symbol, so that structure
@@ -11,7 +11,7 @@ public final class IconBackground {
     private static boolean hidden;
 
     /** Marks the start of the drawing of a waypoint's icon. */
-    public static void begin(Identifier origin) {
+    public static void begin(ResourceLocation origin) {
         hidden = ReadOnlyWaypoints.isStructure(origin);
     }
 
@@ -27,48 +27,45 @@ public final class IconBackground {
     /** Swallows the vertices of a background that would otherwise be added to Xaero's shared buffer. */
     public static final VertexConsumer DISCARD = new VertexConsumer() {
         @Override
-        public VertexConsumer addVertex(float x, float y, float z) {
+        public VertexConsumer vertex(double x, double y, double z) {
             return this;
         }
 
         @Override
-        public VertexConsumer setColor(int r, int g, int b, int a) {
+        public VertexConsumer color(int red, int green, int blue, int alpha) {
             return this;
         }
 
         @Override
-        public VertexConsumer setColor(int color) {
+        public VertexConsumer uv(float u, float v) {
             return this;
         }
 
         @Override
-        public VertexConsumer setUv(float u, float v) {
+        public VertexConsumer overlayCoords(int u, int v) {
             return this;
         }
 
         @Override
-        public VertexConsumer setUv1(int u, int v) {
+        public VertexConsumer uv2(int u, int v) {
             return this;
         }
 
         @Override
-        public VertexConsumer setUv2(int u, int v) {
+        public VertexConsumer normal(float x, float y, float z) {
             return this;
         }
 
         @Override
-        public VertexConsumer setUv3(float u, float v) {
-            return this;
+        public void endVertex() {
         }
 
         @Override
-        public VertexConsumer setNormal(float x, float y, float z) {
-            return this;
+        public void defaultColor(int red, int green, int blue, int alpha) {
         }
 
         @Override
-        public VertexConsumer setLineWidth(float width) {
-            return this;
+        public void unsetDefaultColor() {
         }
     };
 

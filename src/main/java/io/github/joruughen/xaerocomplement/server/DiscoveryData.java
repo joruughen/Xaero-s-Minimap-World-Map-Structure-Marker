@@ -1,10 +1,13 @@
 package io.github.joruughen.xaerocomplement.server;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import io.github.joruughen.xaerocomplement.XaeroComplement;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
+import org.slf4j.Logger;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -16,14 +19,12 @@ import java.util.UUID;
 
 /** Every discovery of a world, in the order they were made. */
 final class DiscoveryData extends SavedData {
-    static final Codec<DiscoveryData> CODEC = Discovery.CODEC.listOf()
-            .fieldOf("discoveries")
-            .xmap(DiscoveryData::new, data -> List.copyOf(data.all()))
-            .codec();
+    /** Saved as {@code <world>/data/<NAME>.dat}. */
+    static final String NAME = "xaerocomplement_discoveries";
 
-    // Forge accepts a null DataFixTypes: this format is ours to migrate.
-    static final SavedDataType<DiscoveryData> TYPE =
-            new SavedDataType<>(XaeroComplement.id("discoveries"), DiscoveryData::new, CODEC, null);
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final String LIST = "discoveries";
+    private static final Codec<List<Discovery>> CODEC = Discovery.CODEC.listOf();
 
     enum Result {
         /** Nobody had been in this structure before. */
@@ -43,6 +44,20 @@ final class DiscoveryData extends SavedData {
         for (Discovery discovery : saved) {
             discoveries.put(discovery.key(), discovery);
         }
+    }
+
+    static DiscoveryData load(CompoundTag tag) {
+        return new DiscoveryData(CODEC.parse(NbtOps.INSTANCE, tag.getList(LIST, Tag.TAG_COMPOUND))
+                .resultOrPartial(error -> LOGGER.error("Could not read some structure discoveries: {}", error))
+                .orElse(List.of()));
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag) {
+        CODEC.encodeStart(NbtOps.INSTANCE, List.copyOf(all()))
+                .resultOrPartial(error -> LOGGER.error("Could not save structure discoveries: {}", error))
+                .ifPresent(list -> tag.put(LIST, list));
+        return tag;
     }
 
     Result record(Discovery.Key key, BlockPos center, UUID player) {
