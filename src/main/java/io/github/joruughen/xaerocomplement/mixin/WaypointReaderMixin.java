@@ -22,7 +22,7 @@ import java.util.ArrayList;
 @Mixin(targets = "xaero.map.mods.gui.WaypointReader", remap = false)
 abstract class WaypointReaderMixin {
     /** Half the side of the star, in the map element's units. */
-    private static final int xaerocomplement$HALF = 16;
+    private static final int xaerocomplement$HALF = 24;
 
     @Inject(method = "getRightClickOptions(Lxaero/map/mods/gui/Waypoint;Lxaero/map/gui/IRightClickableElement;)Ljava/util/ArrayList;",
             at = @At("RETURN"))

@@ -18,7 +18,7 @@ import xaero.map.mods.gui.Waypoint;
 @Pseudo
 @Mixin(targets = "xaero.map.mods.gui.WaypointRenderer", remap = false)
 abstract class MapWaypointRendererMixin {
-    /** Draws the 16 pixel texture at twice its size. */
+    /** Draws the 18 pixel glyph at about three times the size of the 16 pixel texture. */
     private static final float STAR_SCALE = 32F / 12F;
 
     @Inject(method = "renderElementShadow(Lxaero/map/mods/gui/Waypoint;ZFDDLxaero/map/element/render/ElementRenderInfo;"
@@ -48,8 +48,8 @@ abstract class MapWaypointRendererMixin {
             var pose = graphics.pose();
             pose.pushPose();
             pose.scale(STAR_SCALE, STAR_SCALE, 1);
-            // The 12 pixel glyph drawn at (-6, -4) spans -6..6 on both axes.
-            graphics.drawString(Minecraft.getInstance().font, waypoint.getSymbol(), -6, -4, -1, false);
+            // The 18 pixel glyph drawn at (-9, -4) spans -9..9 on both axes.
+            graphics.drawString(Minecraft.getInstance().font, waypoint.getSymbol(), -9, -4, -1, false);
             pose.popPose();
             if (hovered) {
                 xaerocomplement$drawName(graphics, waypoint.getName());
@@ -65,8 +65,8 @@ abstract class MapWaypointRendererMixin {
         var pose = graphics.pose();
         pose.pushPose();
         pose.scale(2, 2, 1);
-        graphics.fill(-half, -21, half, -9, 0xC0000000);
-        graphics.drawCenteredString(font, name, 0, -19, -1);
+        graphics.fill(-half, -29, half, -17, 0xC0000000);
+        graphics.drawCenteredString(font, name, 0, -27, -1);
         pose.popPose();
     }
 }
