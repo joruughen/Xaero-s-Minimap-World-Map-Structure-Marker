@@ -26,6 +26,7 @@ final class ServerConfig {
     private static final ForgeConfigSpec.BooleanValue SHARE_DISCOVERIES;
     private static final ForgeConfigSpec.IntValue CHECK_INTERVAL_TICKS;
     private static final ForgeConfigSpec.BooleanValue SHOW_IN_WORLD;
+    private static final ForgeConfigSpec.BooleanValue SHOW_ON_MINIMAP;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -50,18 +51,25 @@ final class ServerConfig {
                 .defineInRange("checkIntervalTicks", 20, 1, 1200);
         SHOW_IN_WORLD = builder.comment(
                         "ES: true: los waypoints de estructuras tambien se ven flotando en el mundo.",
-                        "    false: solo aparecen en el minimapa, el mapa y la lista de waypoints.",
+                        "    false: no se ven flotando en el mundo.",
                         "EN: true: structure waypoints are also drawn floating in the world.",
-                        "    false: they only appear on the minimap, the world map and the waypoint list.")
+                        "    false: they are not drawn in the world.")
                 .define("showInWorld", false);
+        SHOW_ON_MINIMAP = builder.comment(
+                        "ES: true: los waypoints de estructuras tambien se ven en el minimapa.",
+                        "    false: solo aparecen en el World Map y en la lista de waypoints.",
+                        "EN: true: structure waypoints are also drawn on the minimap.",
+                        "    false: they only appear on the World Map and in the waypoint list.")
+                .define("showOnMinimap", false);
         SPEC = builder.build();
     }
 
-    record Settings(Whitelist whitelist, boolean shareDiscoveries, int checkIntervalTicks, boolean showInWorld) {
+    record Settings(Whitelist whitelist, boolean shareDiscoveries, int checkIntervalTicks, boolean showInWorld,
+                    boolean showOnMinimap) {
     }
 
     // Replaced as a whole, because Forge reloads configs on its file watcher thread.
-    private static volatile Settings settings = new Settings(Whitelist.EMPTY, true, 20, false);
+    private static volatile Settings settings = new Settings(Whitelist.EMPTY, true, 20, false, false);
 
     static Settings settings() {
         return settings;
@@ -72,7 +80,8 @@ final class ServerConfig {
         Whitelist whitelist = Whitelist.parse(STRUCTURES.get(), entry -> LOGGER.warn(
                 "Ignoring malformed entry in {} 'structures': '{}' (expected \"namespace:path\" or \"namespace:path=Name\")",
                 FILE_NAME, entry));
-        settings = new Settings(whitelist, SHARE_DISCOVERIES.get(), CHECK_INTERVAL_TICKS.get(), SHOW_IN_WORLD.get());
+        settings = new Settings(whitelist, SHARE_DISCOVERIES.get(), CHECK_INTERVAL_TICKS.get(), SHOW_IN_WORLD.get(),
+                SHOW_ON_MINIMAP.get());
     }
 
     private ServerConfig() {

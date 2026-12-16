@@ -28,9 +28,9 @@ class SyncMarkersPacketTest {
 
     @Test
     void survivesTheWire() {
-        SyncMarkersPacket packet = new SyncMarkersPacket(true, false, List.of(marker(1), marker(2)));
+        SyncMarkersPacket packet = new SyncMarkersPacket(true, false, true, List.of(marker(1), marker(2)));
         assertEquals(packet, roundTrip(packet));
-        SyncMarkersPacket empty = new SyncMarkersPacket(false, true, List.of());
+        SyncMarkersPacket empty = new SyncMarkersPacket(false, true, false, List.of());
         assertEquals(empty, roundTrip(empty));
     }
 
@@ -38,10 +38,10 @@ class SyncMarkersPacketTest {
     void splitsLargeSyncsAndOnlyReplacesWithTheFirstPacket() {
         List<StructureMarker> markers = IntStream.range(0, SyncMarkersPacket.MAX_MARKERS + 1)
                 .mapToObj(SyncMarkersPacketTest::marker).toList();
-        List<SyncMarkersPacket> packets = SyncMarkersPacket.split(true, false, markers);
+        List<SyncMarkersPacket> packets = SyncMarkersPacket.split(true, false, true, markers);
         assertEquals(2, packets.size());
         assertEquals(List.of(true, false), packets.stream().map(SyncMarkersPacket::replace).toList());
         assertEquals(markers, packets.stream().flatMap(p -> roundTrip(p).markers().stream()).toList());
-        assertEquals(1, SyncMarkersPacket.split(true, false, List.of()).size());
+        assertEquals(1, SyncMarkersPacket.split(true, false, false, List.of()).size());
     }
 }

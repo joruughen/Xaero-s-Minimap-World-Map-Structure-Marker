@@ -6,8 +6,8 @@ al entrar en una estructura de la lista, aparece automáticamente un waypoint en
 - Waypoint en el **centro** de la estructura, con el nombre que elijas.
 - Tipo de waypoint propio: solo una **estrella del Nether**, sin el recuadro de color, separado de tus waypoints.
 - **No se puede editar ni borrar.** Sí se puede ocultar (*Disable*).
-- Por defecto **no se ve flotando en el mundo** mientras juegas, solo en los mapas y la lista
-  (configurable con `showInWorld`).
+- Por defecto solo se ve en el **World Map** y en la lista de waypoints: ni en el minimapa ni flotando
+  en el mundo (configurable con `showOnMinimap` y `showInWorld`).
 - **Whitelist** en el servidor, con nombres personalizados.
 - Los descubrimientos se guardan en el servidor y se **comparten** con todos (se puede desactivar).
 
@@ -46,6 +46,7 @@ structures = [
 shareDiscoveries = true
 checkIntervalTicks = 20
 showInWorld = false
+showOnMinimap = false
 ```
 
 | Clave | Qué hace |
@@ -53,11 +54,12 @@ showInWorld = false
 | `structures` | `"namespace:ruta"` o `"namespace:ruta=Nombre"`. Sin nombre, se deduce de la ID (`minecraft:ancient_city` → *Ancient City*). |
 | `shareDiscoveries` | `true`: todos ven todo lo descubierto, estuvieran conectados o no. `false`: cada jugador ve solo lo suyo. |
 | `checkIntervalTicks` | Cada cuánto se comprueba la posición de los jugadores (20 = 1 segundo). |
-| `showInWorld` | `false` (por defecto): los waypoints de estructuras solo salen en el minimapa, el mapa y la lista. `true`: también flotando en el mundo. Vale para todos los jugadores. |
+| `showInWorld` | `false` (por defecto): los waypoints de estructuras no salen flotando en el mundo. `true`: sí. Vale para todos los jugadores. |
+| `showOnMinimap` | `false` (por defecto): los waypoints de estructuras no salen en el minimapa, solo en el World Map y la lista. `true`: también en el minimapa. Vale para todos los jugadores. |
 
 "En el mundo" es el marcador que flota en tu pantalla mientras juegas, **no** el World Map.
-`showInWorld` solo afecta a ese marcador: en el minimapa, el World Map y la lista de waypoints la
-estrella sale igual, y tus propios waypoints no cambian.
+`showInWorld` solo afecta a ese marcador y `showOnMinimap` solo al minimapa: en el World Map y la
+lista de waypoints la estrella sale siempre, y tus propios waypoints no cambian.
 
 Para editar la configuración: abre el archivo en el servidor, cambia lo que quieras y guarda.
 

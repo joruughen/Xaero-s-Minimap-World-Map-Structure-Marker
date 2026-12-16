@@ -1,6 +1,7 @@
 package io.github.joruughen.xaerocomplement.mixin;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.github.joruughen.xaerocomplement.client.ClientMarkerStore;
 import io.github.joruughen.xaerocomplement.client.IconBackground;
 import io.github.joruughen.xaerocomplement.client.ReadOnlyWaypoints;
 import net.minecraft.client.gui.GuiGraphics;
@@ -15,9 +16,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xaero.common.minimap.render.MinimapRendererHelper;
 import xaero.common.minimap.waypoints.Waypoint;
 import xaero.hud.minimap.element.render.MinimapElementRenderInfo;
+import xaero.hud.minimap.element.render.MinimapElementRenderLocation;
 import xaero.hud.minimap.waypoint.render.WaypointMapRenderer;
 
 /**
+ * Minimap: structure waypoints hidden unless the server enables them.
  * Minimap and waypoint list: no coloured box behind the nether star. Xaero adds boxes and textured icons to buffers of
  * their own, apart from the symbol, so for structure waypoints those two buffers are swapped for one that drops
  * everything.
@@ -46,17 +49,24 @@ abstract class WaypointMapRendererMixin {
     @Unique
     private VertexConsumer xaerocomplement$boxes;
 
-    @Inject(method = RENDER, at = @At("HEAD"))
+    @Inject(method = RENDER, at = @At("HEAD"), cancellable = true)
     private void xaerocomplement$hideBox(Waypoint waypoint, boolean highlighted, boolean outOfBounds, double depth,
                                          float scale, double partialX, double partialY, MinimapElementRenderInfo info,
                                          GuiGraphics graphics, MultiBufferSource.BufferSource buffers,
                                          CallbackInfoReturnable<Boolean> cir) {
-        if (ReadOnlyWaypoints.isStructure(waypoint.getThirdPartyOrigin())) {
-            xaerocomplement$icons = texturedIconConsumer;
-            xaerocomplement$boxes = waypointBackgroundConsumer;
-            texturedIconConsumer = IconBackground.DISCARD;
-            waypointBackgroundConsumer = IconBackground.DISCARD;
+        if (!ReadOnlyWaypoints.isStructure(waypoint.getThirdPartyOrigin())) {
+            return;
         }
+        if (!ClientMarkerStore.showOnMinimap() && (info.location == MinimapElementRenderLocation.IN_MINIMAP
+                || info.location == MinimapElementRenderLocation.OVER_MINIMAP)) {
+            // Cancelled before the buffers are swapped, so the RETURN injector has nothing to restore.
+            cir.setReturnValue(false);
+            return;
+        }
+        xaerocomplement$icons = texturedIconConsumer;
+        xaerocomplement$boxes = waypointBackgroundConsumer;
+        texturedIconConsumer = IconBackground.DISCARD;
+        waypointBackgroundConsumer = IconBackground.DISCARD;
     }
 
     @Inject(method = RENDER, at = @At("RETURN"))

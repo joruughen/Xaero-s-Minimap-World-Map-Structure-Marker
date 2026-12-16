@@ -80,7 +80,7 @@ public final class ServerModule {
     private static void sendAll(ServerPlayer player) {
         ServerConfig.Settings settings = ServerConfig.settings();
         DiscoveryData data = data(player.getServer());
-        ModNetwork.send(player, true, settings.showInWorld(), Visibility.visibleMarkers(
+        ModNetwork.send(player, true, settings.showInWorld(), settings.showOnMinimap(), Visibility.visibleMarkers(
                 data.all(), player.getUUID(), settings.whitelist(), settings.shareDiscoveries()));
     }
 
@@ -112,7 +112,7 @@ public final class ServerModule {
                 : List.of(player);
         var markers = List.of(Visibility.marker(data.get(key), settings.whitelist()));
         for (ServerPlayer recipient : recipients) {
-            ModNetwork.send(recipient, false, settings.showInWorld(), markers);
+            ModNetwork.send(recipient, false, settings.showInWorld(), settings.showOnMinimap(), markers);
         }
     }
 

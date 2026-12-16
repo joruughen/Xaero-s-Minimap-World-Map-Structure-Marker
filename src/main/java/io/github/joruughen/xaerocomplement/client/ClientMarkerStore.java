@@ -16,9 +16,11 @@ public final class ClientMarkerStore {
     private static final Map<String, StructureMarker> MARKERS = new LinkedHashMap<>();
     private static int revision;
     private static boolean showInWorld;
+    private static boolean showOnMinimap;
 
-    public static void accept(boolean replace, boolean inWorld, List<StructureMarker> markers) {
+    public static void accept(boolean replace, boolean inWorld, boolean onMinimap, List<StructureMarker> markers) {
         showInWorld = inWorld;
+        showOnMinimap = onMinimap;
         if (replace) {
             MARKERS.clear();
         }
@@ -35,12 +37,18 @@ public final class ClientMarkerStore {
     public static void clear() {
         MARKERS.clear();
         showInWorld = false;
+        showOnMinimap = false;
         revision++;
     }
 
     /** The server's choice of drawing structure waypoints in the world too. */
     public static boolean showInWorld() {
         return showInWorld;
+    }
+
+    /** The server's choice of drawing structure waypoints on the minimap too, not only on the World Map. */
+    public static boolean showOnMinimap() {
+        return showOnMinimap;
     }
 
     /** Changes whenever the markers may have changed. */

@@ -12,7 +12,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.List;
 
 public final class ModNetwork {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     private static SimpleChannel channel;
 
     public static void init() {
@@ -25,15 +25,17 @@ public final class ModNetwork {
                 .decoder(SyncMarkersPacket::decode)
                 // ClientMarkerStore must stay free of client-only types: servers load this class too.
                 .consumerMainThread((packet, context) ->
-                        ClientMarkerStore.accept(packet.replace(), packet.showInWorld(), packet.markers()))
+                        ClientMarkerStore.accept(packet.replace(), packet.showInWorld(), packet.showOnMinimap(),
+                                packet.markers()))
                 .add();
     }
 
-    public static void send(ServerPlayer player, boolean replace, boolean showInWorld, List<StructureMarker> markers) {
+    public static void send(ServerPlayer player, boolean replace, boolean showInWorld, boolean showOnMinimap,
+                            List<StructureMarker> markers) {
         if (!channel.isRemotePresent(player.connection.connection)) {
             return;
         }
-        for (SyncMarkersPacket packet : SyncMarkersPacket.split(replace, showInWorld, markers)) {
+        for (SyncMarkersPacket packet : SyncMarkersPacket.split(replace, showInWorld, showOnMinimap, markers)) {
             channel.send(PacketDistributor.PLAYER.with(() -> player), packet);
         }
     }
