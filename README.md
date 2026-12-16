@@ -26,7 +26,7 @@ La versión para Minecraft 26.3 se conserva en la rama `mc-26.3`.
 
 ## Instalación
 
-Copia `xaeros-minimap-worldmap-structure-marker-forge-1.20.1-1.1.1.jar` en la carpeta `mods/` del servidor y de cada cliente.
+Copia `xaeros-minimap-worldmap-structure-marker-forge-1.20.1-1.2.0.jar` en la carpeta `mods/` del servidor y de cada cliente.
 
 En un mundo de un jugador funciona igual: la configuración es la de tu propia carpeta del juego.
 
